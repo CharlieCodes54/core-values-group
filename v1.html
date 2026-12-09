@@ -14,11 +14,11 @@
   .t { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: calc(var(--d) * .18);
        display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   #r1 .t { height: 100%; }
-  .e { outline: none; min-width: 3em; max-width: 100%; }
+  .e { outline: none; min-width: 3em; max-width: 100%; box-sizing: border-box; padding: 2px 8px; border: 2px dashed #6b5f4e; border-radius: 6px; background: rgba(255,255,255,.35); cursor: text; }
   .v { font-size: max(calc(var(--d) * .042), 15px); font-weight: 600; line-height: 1.15; }
   .w { font-size: max(calc(var(--d) * .027), 12px); line-height: 1.25; margin-top: .15em; }
   .e:empty::before { content: attr(data-ph); color: #8a7f6f; font-weight: 400; }
-  .e:focus { background: rgba(255,255,255,.45); border-radius: 6px; }
+  .e:focus { background: #fff; border: 2px solid #2a2a2a; }
   #r5 { width: var(--d);          height: var(--d);          background: #e8e2da; }
   #r4 { width: calc(var(--d)*.82); height: calc(var(--d)*.82); background: #d9d0c5; }
   #r3 { width: calc(var(--d)*.64); height: calc(var(--d)*.64); background: #cfc4b5; }
