@@ -77,5 +77,36 @@
   });
   document.getElementById('clear').onclick = () => { if (confirm('Clear everything?')) { els.forEach(e => e.textContent = ''); mirror(); localStorage.removeItem(KEY); } };
 </script>
+<div id="sendbox" style="max-width:520px;margin:18px auto 40px;padding:0 12px;text-align:center">
+  <input id="who" placeholder="Your first name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:8px;border:2px solid #b7a994;background:#fff;color:#2a2a2a">
+  <button id="send" style="position:static;width:100%;margin-top:8px;font-size:20px;padding:12px;background:#b7a994;color:#2a2a2a;border:none;border-radius:8px;font-weight:600">Send my page to Cody</button>
+  <div id="sendmsg" style="margin-top:8px;font-size:16px;color:#d8d0c6">Tap Send when you are done. Only Cody sees it.</div>
+</div>
+<script>
+  // Submit: posts the page text to a Zapier catch hook (form-encoded, no custom headers, so no CORS preflight).
+  // shortcut: no-cors means the page cannot read the reply; "Sent" means the request left the phone.
+  (() => {
+    const HOOK = 'https://hooks.zapier.com/hooks/catch/16829045/0zWtfyB5uOhHxqCn/';
+    const who = document.getElementById('who'), btn = document.getElementById('send'), msg = document.getElementById('sendmsg');
+    who.value = localStorage.getItem('coreValuesName') || '';
+    who.addEventListener('input', e => { e.stopPropagation(); localStorage.setItem('coreValuesName', who.value); });
+    btn.onclick = async () => {
+      const name = who.value.trim();
+      if (!name) { msg.textContent = 'Type your first name first.'; who.focus(); return; }
+      const d = new URLSearchParams({ name, page: location.pathname, sent: new Date().toISOString() });
+      const notes = [...document.querySelectorAll('.notes')];   // side-notes page only; top to bottom is #5 to #1
+      for (let n = 1; n <= 5; n++) {
+        d.set('value' + n, document.querySelector(`#r${n} .v`).textContent.trim());
+        d.set('why' + n, document.querySelector(`#r${n} .w`).textContent.trim());
+        if (notes.length) d.set('action' + n, notes[5 - n].textContent.trim());
+      }
+      if (!d.get('value1') && !d.get('value2') && !d.get('value3')) { msg.textContent = 'Fill in your rings first.'; return; }
+      btn.disabled = true; msg.textContent = 'Sending...';
+      try { await fetch(HOOK, { method: 'POST', mode: 'no-cors', body: d }); msg.textContent = 'Sent. Thank you, ' + name + '. You can send again if you change it.'; }
+      catch (e) { msg.textContent = 'Did not send. Check your signal and tap Send again, or screenshot it.'; }
+      btn.disabled = false;
+    };
+  })();
+</script>
 </body>
 </html>
