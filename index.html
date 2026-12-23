@@ -5,22 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core Values</title>
 <style>
-  :root { --d: min(calc(100vh - 150px), 52vw); }
+  :root { --d: min(calc(100vh - 150px), 640px, 96vw); }
   body { margin: 0; background: #2a2a2a; color: #f3eee8; font-family: "Segoe UI", Arial, sans-serif; }
-  header { text-align: center; padding-top: 12px; }
+  header { text-align: center; padding: 14px 12px 0; }
   h1 { margin: 0; font-weight: 300; letter-spacing: .25em; font-size: 40px; }
-  p.sub { margin: 4px 0 8px; font-size: 20px; color: #d8d0c6; }
-  main { display: flex; gap: 24px; padding: 0 24px 16px; align-items: flex-start; justify-content: center; }
-  #side { flex: 1 1 0; max-width: 520px; min-width: 0; }
-  .blk { margin-bottom: 12px; }
-  .blk h2 { margin: 0; font-weight: 400; font-size: 24px; display: flex; gap: .4em; align-items: baseline; }
-  .blk h2 .n { color: #b7a994; font-weight: 600; }
-  .blk h2 .m:empty::before { content: "my value"; color: #7d7466; }
-  .blk .p { font-size: 14px; color: #b9b0a4; margin: 2px 0 4px; }
-  .notes { min-height: 2.6em; padding: 6px 10px; border-left: 3px solid #b7a994; background: rgba(255,255,255,.05); border-radius: 0 6px 6px 0; font-size: 17px; line-height: 1.3; outline: none; white-space: pre-wrap; }
-  .notes:empty::before { content: attr(data-ph); color: #7d7466; }
-  .notes:focus { background: rgba(255,255,255,.12); }
-  #rings { position: relative; width: var(--d); height: var(--d); flex: none; }
+  p.sub { margin: 4px 0 12px; font-size: 20px; color: #d8d0c6; }
+  #rings { position: relative; width: var(--d); height: var(--d); margin: 0 auto 22px; }
   .ring { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border-radius: 50%; color: #2a2a2a; }
   .t { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: calc(var(--d) * .18);
        display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
@@ -40,71 +30,429 @@
   #r3 .t { width: calc(var(--d)*.40); }
   #r2 .t { width: calc(var(--d)*.32); }
   #r1 .t { width: calc(var(--d)*.24); }
-  button { position: fixed; top: 10px; right: 10px; background: none; border: 1px solid #666; color: #999; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-  @media (max-width: 800px) {          /* phones: rings on top, notes below */
+  #clear { position: fixed; top: 10px; right: 10px; background: none; border: 1px solid #666; color: #999; border-radius: 6px; padding: 4px 10px; cursor: pointer; z-index: 10; }
+  #bottom { max-width: 680px; margin: 22px auto 48px; padding: 0 14px; }
+  .card { background: rgba(255,255,255,.06); border: 1.5px solid #595044; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: .12em; color: #e8e2da; }
+  .card p.lead { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: #d8d0c6; }
+  .card label { display: block; margin: 12px 0 6px; font-size: 15px; font-weight: 600; color: #f3eee8; }
+  .card input[type="text"], .card textarea {
+    width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; line-height: 1.35;
+    padding: 10px 12px; border-radius: 8px; border: 2px solid #b7a994; background: #fff; color: #2a2a2a;
+  }
+  .card textarea { resize: vertical; min-height: 76px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .btn-row button {
+    flex: 1 1 220px; min-height: 46px; padding: 10px 16px; font-family: inherit; font-size: 16px;
+    border-radius: 8px; cursor: pointer; transition: opacity .15s ease, background-color .15s ease;
+  }
+  .btn-row button:disabled { opacity: .6; cursor: default; }
+  #exportImg { background: #e8e2da; color: #2a2a2a; border: none; font-weight: 700; }
+  #copyShare { background: transparent; color: #f3eee8; border: 2px solid #b7a994; font-weight: 600; }
+  #exportMsg, #sendmsg { margin-top: 10px; font-size: 15px; color: #d8d0c6; line-height: 1.4; }
+  #cardPreview { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #595044; text-align: center; }
+  #cardPreview img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #595044; display: block; margin: 0 auto 10px; }
+  #downloadLink {
+    display: inline-block; padding: 10px 18px; border-radius: 8px; background: #b7a994; color: #2a2a2a;
+    text-decoration: none; font-weight: 700; font-size: 15px;
+  }
+  .hint { margin: 8px 0 0; font-size: 13px; color: #b9b0a4; }
+  #send {
+    width: 100%; margin-top: 10px; min-height: 48px; padding: 12px; font-family: inherit; font-size: 19px;
+    background: #b7a994; color: #2a2a2a; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+  }
+  #send.sent { background: #9db89a; color: #1f2a1f; }
+  @media (max-width: 800px) {
     :root { --d: 96vw; }
-    main { flex-direction: column-reverse; align-items: center; padding: 0 8px 16px; }
-    #side { width: 100%; max-width: none; }
+    .card { padding: 14px; }
   }
 </style>
 </head>
 <body>
 <button id="clear">Clear</button>
 <header><h1>VALUES</h1><p class="sub">What shapes you shapes your decisions</p></header>
-<main>
-  <section id="side"></section>
-  <div id="rings"></div>
-</main>
+<div id="rings"></div>
+
+<section id="bottom">
+  <div class="card">
+    <h2>COMMUNICATE YOUR VALUES</h2>
+    <p class="lead">People can't respect or support your values if they don't know them. Pick one person this week—a partner, friend, or family member—share your list, and send them this link to fill out theirs. See where you line up, where you differ, and how you can support each other while holding your own.</p>
+    <label for="shareWho">Who will you share your values with this week?</label>
+    <input id="shareWho" type="text" placeholder="Partner, friend, family member..." autocomplete="off">
+    <label for="sharePlan">What do you want them to know about your values, and how can they support you?</label>
+    <textarea id="sharePlan" rows="3" placeholder="Example: Health and recovery come first for me. Here is what I stand for—I'd love to hear yours too so we can support each other."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>SAVE &amp; SHARE YOUR VALUES</h2>
+    <p class="lead">Creates a clean copy of your 5 core values, your "why," and the link so someone else can fill out their own.</p>
+    <div class="btn-row">
+      <button id="exportImg" type="button">Save / Share Card (Image)</button>
+      <button id="copyShare" type="button">Copy Text + Link</button>
+    </div>
+    <div id="exportMsg" role="status" aria-live="polite"></div>
+    <div id="cardPreview">
+      <img id="previewImg" alt="Preview of your core values card">
+      <a id="downloadLink" download="my-core-values.png">Download Image</a>
+      <p class="hint">On a phone? Press and hold the image to save it, then text it with the link.</p>
+    </div>
+  </div>
+
+  <div class="card" id="sendbox">
+    <h2>SEND TO CODY</h2>
+    <input id="who" type="text" placeholder="Your first name" autocomplete="off">
+    <button id="send" type="button">Send my page to Cody</button>
+    <div id="sendmsg" role="status" aria-live="polite">Tap Send when you are done. Only Cody sees your full worksheet.</div>
+  </div>
+</section>
+
 <script>
-  // Both columns are generated from one list so ring order and note order cannot drift.
-  // shortcut: autosaves to this browser's localStorage only; no export. Screenshot when done.
-  const PROMPT = ["How do I live this every day?", "What is one thing I do for this?", "How do I practice this?", "How do I show this to others?", "What is one small step this week?"];
-  const ringsEl = document.getElementById('rings'), side = document.getElementById('side');
+  // Autosaves to this browser's localStorage only until the user exports or taps Send.
+  const ringsEl = document.getElementById('rings');
   for (let n = 5; n >= 1; n--)   // outer ring first so the center ring paints on top
     ringsEl.insertAdjacentHTML('beforeend', `<div class="ring" id="r${n}"><div class="t"><div class="e v" contenteditable="plaintext-only" data-ph="#${n}${n === 1 ? ' most important' : ''}"></div><div class="e w" contenteditable="plaintext-only" data-ph="why"></div></div></div>`);
-  for (let n = 5; n >= 1; n--)   // same top-to-bottom order as the rings: #5 on top, #1 at the bottom
-    side.insertAdjacentHTML('beforeend', `<div class="blk"><h2><span class="n">#${n}</span><span class="m" data-n="${n}"></span></h2><div class="p">${PROMPT[n - 1]}</div><div class="notes" contenteditable="plaintext-only" data-ph="Write here"></div></div>`);
 
   const ring = n => document.querySelector(`#r${n} .v`);
-  const els = [...document.querySelectorAll('.e'), ...document.querySelectorAll('.notes')], KEY = 'coreValuesV2';
-  const mirror = () => document.querySelectorAll('.blk .m').forEach(m => m.textContent = ring(m.dataset.n).textContent);
-  const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const why = n => document.querySelector(`#r${n} .w`);
+  const els = [...document.querySelectorAll('.e')], KEY = 'coreValuesV3';
+  const SHARE_WHO_KEY = 'coreValuesShareWho', SHARE_PLAN_KEY = 'coreValuesSharePlan';
+  const shareWho = document.getElementById('shareWho'), sharePlan = document.getElementById('sharePlan');
+  const who = document.getElementById('who'), sendBtn = document.getElementById('send'), sendMsg = document.getElementById('sendmsg');
+  const exportMsg = document.getElementById('exportMsg'), cardPreview = document.getElementById('cardPreview');
+  const previewImg = document.getElementById('previewImg'), downloadLink = document.getElementById('downloadLink');
+  const SHARE_URL = location.protocol.startsWith('http') ? (location.origin + location.pathname) : 'https://charliecodes54.github.io/core-values-group/';
+
+  const rawSaved = localStorage.getItem(KEY) ?? localStorage.getItem('coreValuesV2');
+  const saved = JSON.parse(rawSaved || '[]');
   els.forEach((el, i) => { el.textContent = saved[i] || ''; });
-  mirror();
-  document.addEventListener('input', () => { mirror(); localStorage.setItem(KEY, JSON.stringify(els.map(e => e.textContent))); });
-  document.addEventListener('keydown', e => {   // Enter in a ring box moves to the next box; notes keep Enter for new lines
+  shareWho.value = localStorage.getItem(SHARE_WHO_KEY) || '';
+  sharePlan.value = localStorage.getItem(SHARE_PLAN_KEY) || '';
+  who.value = localStorage.getItem('coreValuesName') || '';
+
+  const resetSendState = () => {
+    if (sendBtn.classList.contains('sent')) {
+      sendBtn.classList.remove('sent');
+      sendBtn.textContent = 'Send my page to Cody';
+    }
+  };
+
+  document.addEventListener('input', () => {
+    localStorage.setItem(KEY, JSON.stringify(els.map(e => e.textContent)));
+    resetSendState();
+  });
+  shareWho.addEventListener('input', e => {
+    e.stopPropagation();
+    localStorage.setItem(SHARE_WHO_KEY, shareWho.value);
+    resetSendState();
+  });
+  sharePlan.addEventListener('input', e => {
+    e.stopPropagation();
+    localStorage.setItem(SHARE_PLAN_KEY, sharePlan.value);
+    resetSendState();
+  });
+  who.addEventListener('input', e => {
+    e.stopPropagation();
+    localStorage.setItem('coreValuesName', who.value);
+    resetSendState();
+  });
+  document.addEventListener('keydown', e => {   // Enter in a ring box moves to the next box
     if (e.key === 'Enter' && e.target.classList.contains('e')) { e.preventDefault(); (els[els.indexOf(e.target) + 1] || e.target).focus(); }
   });
-  document.getElementById('clear').onclick = () => { if (confirm('Clear everything?')) { els.forEach(e => e.textContent = ''); mirror(); localStorage.removeItem(KEY); } };
-</script>
-<div id="sendbox" style="max-width:520px;margin:18px auto 40px;padding:0 12px;text-align:center">
-  <input id="who" placeholder="Your first name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:8px;border:2px solid #b7a994;background:#fff;color:#2a2a2a">
-  <button id="send" style="position:static;width:100%;margin-top:8px;font-size:20px;padding:12px;background:#b7a994;color:#2a2a2a;border:none;border-radius:8px;font-weight:600">Send my page to Cody</button>
-  <div id="sendmsg" style="margin-top:8px;font-size:16px;color:#d8d0c6">Tap Send when you are done. Only Cody sees it.</div>
-</div>
-<script>
+
+  const getValues = () => {
+    const items = [];
+    for (let n = 1; n <= 5; n++) {
+      items.push({
+        n,
+        value: ring(n).textContent.trim(),
+        why: why(n).textContent.trim()
+      });
+    }
+    return items;
+  };
+  const hasAnyValue = items => items.some(it => it.value.length > 0);
+
+  // Canvas helpers for clean text fitting/wrapping on the share card
+  function fitText(ctx, text, maxWidth) {
+    if (!text) return '';
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let out = text;
+    while (out.length > 1 && ctx.measureText(out + '...').width > maxWidth) out = out.slice(0, -1);
+    return out.trimEnd() + '...';
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    if (!text) return [];
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxWidth) {
+        line = test;
+      } else {
+        if (line) lines.push(line);
+        line = words[i];
+        if (lines.length === maxLines - 1) {
+          const rest = [line].concat(words.slice(i + 1)).join(' ');
+          lines.push(fitText(ctx, rest, maxWidth));
+          return lines;
+        }
+      }
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, maxLines);
+  }
+
+  function buildShareCardCanvas(items, name) {
+    const W = 1080;
+    const padX = 72;
+    const cardW = W - padX * 2;
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = '400 28px "Segoe UI", Arial, sans-serif';
+
+    const rowData = items.map(it => {
+      const whyLines = it.why ? wrapLines(measure, it.why, cardW - 116, 3) : [];
+      const h = 76 + (whyLines.length ? whyLines.length * 38 + 10 : 0);
+      return { ...it, whyLines, h };
+    });
+
+    const listGap = 16;
+    const listTotalH = rowData.reduce((sum, r) => sum + r.h, 0) + listGap * (rowData.length - 1);
+    const ringsTop = 190;
+    const ringsD = 470;
+    const listTop = ringsTop + ringsD + 46;
+    const footerH = 128;
+    const H = Math.max(1400, listTop + listTotalH + 40 + footerH);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background
+    ctx.fillStyle = '#2a2a2a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle top border accent
+    ctx.fillStyle = '#b7a994';
+    ctx.fillRect(0, 0, W, 10);
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const heading = (name ? name.toUpperCase() + "'S " : 'MY ') + 'CORE VALUES';
+    ctx.fillStyle = '#f3eee8';
+    ctx.font = '300 54px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(fitText(ctx, heading, W - 120), W / 2, 92);
+    ctx.fillStyle = '#d8d0c6';
+    ctx.font = '400 26px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('What shapes you shapes your decisions', W / 2, 144);
+
+    // Concentric 5-ring emblem (matches worksheet bottom-aligned layout)
+    const ringSpecs = [
+      { n: 5, scale: 1.00, bandW: 0.50, bg: '#e8e2da' },
+      { n: 4, scale: 0.82, bandW: 0.46, bg: '#d9d0c5' },
+      { n: 3, scale: 0.64, bandW: 0.40, bg: '#cfc4b5' },
+      { n: 2, scale: 0.46, bandW: 0.32, bg: '#c2b5a3' },
+      { n: 1, scale: 0.28, bandW: 0.24, bg: '#b7a994' }
+    ];
+    const bottomY = ringsTop + ringsD;
+    for (const spec of ringSpecs) {
+      const d = ringsD * spec.scale;
+      const r = d / 2;
+      const cy = bottomY - r;
+      ctx.beginPath();
+      ctx.arc(W / 2, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = spec.bg;
+      ctx.fill();
+
+      const item = items.find(it => it.n === spec.n);
+      const label = item && item.value ? item.value : '#' + spec.n;
+      ctx.fillStyle = item && item.value ? '#2a2a2a' : '#7d7466';
+      ctx.font = spec.n === 1 ? '700 24px "Segoe UI", Arial, sans-serif' : '600 24px "Segoe UI", Arial, sans-serif';
+      const ty = spec.n === 1 ? cy : (bottomY - d + ringsD * 0.09);
+      ctx.fillText(fitText(ctx, label, ringsD * spec.bandW), W / 2, ty);
+    }
+
+    // Ranked list #1 to #5
+    let y = listTop;
+    for (const r of rowData) {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = '#595044';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(padX, y, cardW, r.h, 14);
+      } else {
+        ctx.rect(padX, y, cardW, r.h);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Number badge
+      ctx.fillStyle = '#b7a994';
+      ctx.font = '700 32px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('#' + r.n, padX + 26, y + 20);
+
+      // Value title
+      ctx.fillStyle = r.value ? '#f3eee8' : '#7d7466';
+      ctx.font = '700 32px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(fitText(ctx, r.value || '(blank)', cardW - 122), padX + 90, y + 20);
+
+      // Why lines
+      if (r.whyLines.length) {
+        ctx.fillStyle = '#d8d0c6';
+        ctx.font = '400 28px "Segoe UI", Arial, sans-serif';
+        r.whyLines.forEach((line, idx) => {
+          ctx.fillText(line, padX + 90, y + 66 + idx * 38);
+        });
+      }
+      y += r.h + listGap;
+    }
+
+    // Footer bar
+    const footY = H - footerH;
+    ctx.fillStyle = '#22201e';
+    ctx.fillRect(0, footY, W, footerH);
+    ctx.fillStyle = '#595044';
+    ctx.fillRect(0, footY, W, 2);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#d8d0c6';
+    ctx.font = '400 24px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('Fill out your own core values:', W / 2, footY + 44);
+    ctx.fillStyle = '#e8e2da';
+    ctx.font = '600 26px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(fitText(ctx, SHARE_URL.replace(/^https?:\/\//, ''), W - 100), W / 2, footY + 86);
+
+    return canvas;
+  }
+
+  let currentBlobUrl = null;
+  document.getElementById('exportImg').onclick = async () => {
+    const items = getValues();
+    if (!hasAnyValue(items)) {
+      exportMsg.textContent = 'Fill in at least one ring first.';
+      return;
+    }
+    const name = who.value.trim();
+    const canvas = buildShareCardCanvas(items, name);
+    canvas.toBlob(async blob => {
+      if (!blob) {
+        exportMsg.textContent = 'Could not create the image. Try "Copy Text + Link" or take a screenshot.';
+        return;
+      }
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(blob);
+      const dataUrl = canvas.toDataURL('image/png');
+      previewImg.src = dataUrl;
+      downloadLink.href = currentBlobUrl;
+      cardPreview.style.display = 'block';
+
+      const file = new File([blob], 'my-core-values.png', { type: 'image/png' });
+      const shareText = 'Here are my core values. Fill out yours here too: ' + SHARE_URL;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'My Core Values', text: shareText });
+          exportMsg.textContent = 'Card ready! Image shared.';
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            exportMsg.textContent = 'Share canceled. Your card is ready below—press and hold or tap Download.';
+            return;
+          }
+        }
+      }
+      downloadLink.click();
+      exportMsg.textContent = 'Card ready! Image downloaded (or press and hold below on a phone).';
+    }, 'image/png');
+  };
+
+  document.getElementById('copyShare').onclick = async () => {
+    const items = getValues();
+    if (!hasAnyValue(items)) {
+      exportMsg.textContent = 'Fill in at least one ring first.';
+      return;
+    }
+    const lines = ['MY CORE VALUES'];
+    for (const it of items) {
+      if (!it.value && !it.why) continue;
+      lines.push(`#${it.n} ${it.value || '(blank)'}${it.why ? ' — ' + it.why : ''}`);
+    }
+    lines.push('');
+    lines.push('I wanted to share my core values with you. Want to fill out yours too so we can see where we align and how we can support each other?');
+    lines.push(SHARE_URL);
+    const text = lines.join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      exportMsg.textContent = 'Copied! Paste it into a text message.';
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        exportMsg.textContent = 'Copied! Paste it into a text message.';
+      } catch (err2) {
+        exportMsg.textContent = 'Could not copy automatically. Take a screenshot or save the image instead.';
+      }
+      document.body.removeChild(ta);
+    }
+  };
+
+  document.getElementById('clear').onclick = () => {
+    if (confirm('Clear everything?')) {
+      els.forEach(e => e.textContent = '');
+      shareWho.value = '';
+      sharePlan.value = '';
+      cardPreview.style.display = 'none';
+      previewImg.removeAttribute('src');
+      exportMsg.textContent = '';
+      if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = null; }
+      localStorage.setItem(KEY, '[]');
+      localStorage.removeItem(SHARE_WHO_KEY);
+      localStorage.removeItem(SHARE_PLAN_KEY);
+      resetSendState();
+    }
+  };
+
   // Submit: posts the page text to a Zapier catch hook (form-encoded, no custom headers, so no CORS preflight).
   // shortcut: no-cors means the page cannot read the reply; "Sent" means the request left the phone.
   (() => {
     const HOOK = 'https://hooks.zapier.com/hooks/catch/16829045/0zWtfyB5uOhHxqCn/';
-    const who = document.getElementById('who'), btn = document.getElementById('send'), msg = document.getElementById('sendmsg');
-    who.value = localStorage.getItem('coreValuesName') || '';
-    who.addEventListener('input', e => { e.stopPropagation(); localStorage.setItem('coreValuesName', who.value); });
-    btn.onclick = async () => {
+    sendBtn.onclick = async () => {
       const name = who.value.trim();
-      if (!name) { msg.textContent = 'Type your first name first.'; who.focus(); return; }
-      const d = new URLSearchParams({ name, page: location.pathname, sent: new Date().toISOString() });
-      const notes = [...document.querySelectorAll('.notes')];   // side-notes page only; top to bottom is #5 to #1
+      if (!name) { sendMsg.textContent = 'Type your first name first.'; who.focus(); return; }
+      const d = new URLSearchParams({
+        name,
+        page: location.pathname,
+        sent: new Date().toISOString(),
+        share_who: shareWho.value.trim(),
+        share_plan: sharePlan.value.trim()
+      });
       for (let n = 1; n <= 5; n++) {
-        d.set('value' + n, document.querySelector(`#r${n} .v`).textContent.trim());
-        d.set('why' + n, document.querySelector(`#r${n} .w`).textContent.trim());
-        if (notes.length) d.set('action' + n, notes[5 - n].textContent.trim());
+        d.set('value' + n, ring(n).textContent.trim());
+        d.set('why' + n, why(n).textContent.trim());
       }
-      if (!d.get('value1') && !d.get('value2') && !d.get('value3')) { msg.textContent = 'Fill in your rings first.'; return; }
-      btn.disabled = true; msg.textContent = 'Sending...';
-      try { await fetch(HOOK, { method: 'POST', mode: 'no-cors', body: d }); msg.textContent = 'Sent. Thank you, ' + name + '. You can send again if you change it.'; }
-      catch (e) { msg.textContent = 'Did not send. Check your signal and tap Send again, or screenshot it.'; }
-      btn.disabled = false;
+      if (!d.get('value1') && !d.get('value2') && !d.get('value3')) { sendMsg.textContent = 'Fill in your rings first.'; return; }
+      sendBtn.disabled = true; sendMsg.textContent = 'Sending...';
+      try {
+        await fetch(HOOK, { method: 'POST', mode: 'no-cors', body: d });
+        sendBtn.classList.add('sent');
+        sendBtn.textContent = '✓ Sent to Cody';
+        sendMsg.textContent = '✓ Sent! Thank you, ' + name + '. Only tap again if you change your page.';
+      } catch (e) {
+        sendMsg.textContent = 'Did not send. Check your signal and tap Send again, or screenshot it.';
+      }
+      sendBtn.disabled = false;
     };
   })();
 </script>
