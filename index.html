@@ -424,10 +424,9 @@
     }
   };
 
-  // Submit: posts the page text to a Zapier catch hook (form-encoded, no custom headers, so no CORS preflight).
-  // shortcut: no-cors means the page cannot read the reply; "Sent" means the request left the phone.
+  // Submit: posts the page text to the Worker in worker/, which holds the Zapier address (form-encoded, no custom headers, so no CORS preflight).
   (() => {
-    const HOOK = 'https://hooks.zapier.com/REMOVED';
+    const ENDPOINT = 'https://core-values-submit.cody-ab0.workers.dev';
     sendBtn.onclick = async () => {
       const name = who.value.trim();
       if (!name) { sendMsg.textContent = 'Type your first name first.'; who.focus(); return; }
@@ -445,7 +444,7 @@
       if (!d.get('value1') && !d.get('value2') && !d.get('value3')) { sendMsg.textContent = 'Fill in your rings first.'; return; }
       sendBtn.disabled = true; sendMsg.textContent = 'Sending...';
       try {
-        await fetch(HOOK, { method: 'POST', mode: 'no-cors', body: d });
+        const r = await fetch(ENDPOINT, { method: 'POST', body: d }); if (!r.ok) throw new Error(r.status);
         sendBtn.classList.add('sent');
         sendBtn.textContent = '✓ Sent to Cody';
         sendMsg.textContent = '✓ Sent! Thank you, ' + name + '. Only tap again if you change your page.';
