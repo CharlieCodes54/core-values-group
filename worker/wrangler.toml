@@ -1,0 +1,12 @@
+name = "core-values-submit"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[ratelimits]]
+name = "SUBMIT_LIMIT"
+namespace_id = "5401"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
